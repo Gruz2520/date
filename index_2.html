@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Приглашение 💌</title>
+  <style>
+    :root{
+      --ink:#1a1120;
+      --muted: rgba(26,17,32,.62);
+      --shadow: 0 18px 60px rgba(15, 6, 25, .18);
+      --line: rgba(26,17,32,.10);
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:clamp(14px, 4vw, 26px);
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+
+      /* ✅ светлее + романтичнее */
+      background:
+        radial-gradient(900px 560px at 18% 18%, rgba(255, 120, 165, .36), transparent 62%),
+        radial-gradient(860px 520px at 82% 70%, rgba(155, 35, 70, .18), transparent 60%),
+        radial-gradient(760px 520px at 78% 22%, rgba(168, 139, 255, .22), transparent 62%),
+        radial-gradient(680px 460px at 30% 85%, rgba(255, 226, 235, .55), transparent 62%),
+        linear-gradient(180deg, #fff6fb 0%, #ffe9f2 48%, #fde8f0 100%);
+      overflow:hidden;
+    }
+
+    /* ✅ сердечки на фоне (видимые) */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:0;
+    }
+    .hearts span{
+      position:absolute;
+      left:var(--x);
+      bottom:-60px;
+      font-size:var(--s);
+      opacity:var(--o);
+      transform: rotate(var(--r));
+      animation: floatUp var(--t) linear infinite;
+      filter: blur(.15px);
+      text-shadow: 0 10px 24px rgba(255,92,138,.18);
+    }
+    @keyframes floatUp{
+      0%   { transform: translateY(0) translateX(0) rotate(var(--r)); }
+      100% { transform: translateY(-120vh) translateX(var(--drift)) rotate(calc(var(--r) + 35deg)); }
+    }
+
+    .wrap{ width:min(720px, 100%); position:relative; z-index:1; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,247,251,.64));
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-160px;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255,255,255,.85), transparent 60%),
+        radial-gradient(circle at 72% 85%, rgba(255,255,255,.45), transparent 58%),
+        radial-gradient(circle at 80% 20%, rgba(255, 92, 138, .20), transparent 60%);
+      filter: blur(18px);
+      pointer-events:none;
+      opacity:.70;
+    }
+
+    .inner{
+      padding: clamp(18px, 4vw, 30px);
+      position:relative;
+    }
+
+    .title{
+      font-size: clamp(24px, 4.6vw, 36px);
+      line-height: 1.12;
+      margin: 0 0 10px;
+      letter-spacing: .2px;
+    }
+
+    /* ✅ одна строка на десктопе */
+    @media (min-width: 520px){
+      .title.nowrap{ white-space: nowrap; }
+    }
+
+    .sub{
+      margin:0 0 18px;
+      color: var(--muted);
+      line-height:1.55;
+      font-size: 15px;
+    }
+
+    .divider{
+      height:1px;
+      background: var(--line);
+      margin: 16px 0 18px;
+    }
+
+    .stamp{
+      width: 86px; height: 86px;
+      display:grid; place-items:center;
+      border-radius: 24px;
+      background: rgba(255,92,138,.14);
+      border: 1px solid rgba(155,35,70,.14);
+      box-shadow: 0 10px 30px rgba(255,92,138,.14);
+      margin: 6px auto 14px;
+      transform: rotate(-2deg);
+      animation: floaty 2.8s ease-in-out infinite;
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0) rotate(-2deg); }
+      50%{ transform: translateY(-6px) rotate(1deg); }
+    }
+    .stamp svg{ width: 46px; height: 46px; }
+
+    .stage{
+      position:relative;
+      width:min(560px, 100%);
+      height: 200px;
+      margin: 6px auto 0;
+    }
+
+    /* ✅ кнопки больше */
+    button{
+      appearance:none;
+      padding: 18px 28px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: 16px;
+      border: 1px solid rgba(26,17,32,.12);
+      background: rgba(255,255,255,.65);
+      color: var(--ink);
+      cursor:pointer;
+      box-shadow: 0 12px 26px rgba(15, 6, 25, .12);
+      transition: transform .16s ease, background .16s ease, left .12s ease, top .12s ease;
+      will-change: transform,left,top;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      backdrop-filter: blur(7px);
+    }
+
+    #yesBtn{
+      position:absolute;
+      left:50%;
+      top:46px;
+      transform: translateX(-118%);
+      background: linear-gradient(90deg, rgba(255,92,138,.96), rgba(255,226,235,.80));
+      border: 1px solid rgba(155,35,70,.16);
+      color: #2b0713;
+      box-shadow: 0 16px 32px rgba(255,92,138,.18);
+    }
+    #noBtn{
+      position:absolute;
+      left:50%;
+      top:46px;
+      transform: translateX(18%);
+    }
+    #noBtn:hover{ background: rgba(255,255,255,.80); }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 14px;
+      color: rgba(26,17,32,.58);
+      min-height: 20px;
+    }
+
+    .screen{ transition: opacity .22s ease, transform .22s ease; }
+    .hidden{
+      opacity:0;
+      transform: translateY(10px);
+      pointer-events:none;
+      position:absolute;
+      inset:0;
+    }
+    .shown{
+      opacity:1;
+      transform: translateY(0);
+      position:relative;
+    }
+
+    .box{
+      margin-top: 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.68);
+      border: 1px solid rgba(26,17,32,.10);
+      padding: 14px 14px;
+      text-align:left;
+    }
+    .box b{ color: rgba(26,17,32,.92); }
+
+    /* ✅ один таймер (только “плашки”) */
+    .timer{
+      margin-top: 12px;
+      border-radius: 20px;
+      background: rgba(26,17,32,.04);
+      border: 1px dashed rgba(26,17,32,.18);
+      padding: 12px;
+    }
+    .timerLabel{
+      font-size: 12px;
+      color: rgba(26,17,32,.55);
+      margin-bottom: 8px;
+      letter-spacing:.15px;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .chip{
+      min-width: 92px;
+      padding: 10px 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.70);
+      border: 1px solid rgba(26,17,32,.08);
+      text-align:center;
+    }
+    .num{ font-size: 20px; font-weight: 900; line-height:1.1; }
+    .cap{ font-size: 11px; color: rgba(26,17,32,.55); margin-top: 2px; }
+
+    .small{ margin-top: 10px; font-size: 12px; color: rgba(26,17,32,.55); }
+
+    /* ===== Конверт ===== */
+    .envelopeOverlay{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      background: rgba(255, 214, 228, .28);
+      backdrop-filter: blur(7px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease;
+      z-index:5;
+    }
+    .envelopeOverlay.show{ opacity:1; pointer-events:auto; }
+
+    .envWrap{
+      width:min(380px, 88%);
+      transform: translateY(8px) scale(.98);
+      animation: envIn .22s ease-out forwards;
+    }
+    @keyframes envIn{ to{ transform: translateY(0) scale(1);} }
+
+    .envelope{
+      width:100%;
+      aspect-ratio: 16/11;
+      position:relative;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,247,251,.66));
+      border: 1px solid rgba(255,255,255,.75);
+      box-shadow: 0 22px 70px rgba(15, 6, 25, .20);
+      overflow:hidden;
+    }
+    .envBack{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(420px 280px at 20% 20%, rgba(255,92,138,.24), transparent 55%),
+        radial-gradient(420px 280px at 80% 80%, rgba(168,139,255,.18), transparent 55%),
+        rgba(255,255,255,.20);
+    }
+    .envBody{ position:absolute; inset:0; }
+    .envBody::before,
+    .envBody::after{
+      content:"";
+      position:absolute;
+      width:68%;
+      height:68%;
+      top:42%;
+      background: rgba(255,255,255,.40);
+      border: 1px solid rgba(26,17,32,.08);
+      border-radius: 16px;
+      filter: drop-shadow(0 10px 20px rgba(15,6,25,.10));
+    }
+    .envBody::before{ left:-18%; transform: rotate(18deg); transform-origin:left center; }
+    .envBody::after{ right:-18%; transform: rotate(-18deg); transform-origin:right center; }
+
+    .envFlap{
+      position:absolute;
+      left:0; right:0;
+      top:-4%;
+      height:60%;
+      transform-origin: top center;
+      background: linear-gradient(180deg, rgba(255,255,255,.70), rgba(255,247,251,.44));
+      border-bottom: 1px solid rgba(26,17,32,.10);
+      clip-path: polygon(0 0, 100% 0, 50% 78%);
+      transform: rotateX(0deg);
+      transition: transform .55s ease;
+      filter: drop-shadow(0 12px 24px rgba(15,6,25,.12));
+    }
+
+    .letter{
+      position:absolute;
+      left:8%; right:8%;
+      bottom:10%;
+      height:70%;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,247,251,.96), rgba(255,247,251,.82));
+      border: 1px solid rgba(26,17,32,.10);
+      transform: translateY(42%);
+      transition: transform .60s ease;
+      box-shadow: 0 18px 40px rgba(15,6,25,.14);
+      display:grid;
+      place-items:center;
+      padding: 14px;
+      text-align:center;
+    }
+    .letter b{ color: rgba(26,17,32,.92); }
+    .letter .mini{ margin-top:8px; font-size:12px; color: rgba(26,17,32,.55); }
+
+    .envelopeOverlay.open .envFlap{ transform: rotateX(160deg); }
+    .envelopeOverlay.open .letter{ transform: translateY(-6%); }
+
+    /* ✅ адаптация под телефон */
+    @media (max-width: 420px){
+      .stage{ height: 180px; }
+      #yesBtn,#noBtn{ top: 38px; }
+      button{ padding: 16px 22px; border-radius: 16px; font-size: 15px; }
+      .chip{ min-width: 78px; }
+      .num{ font-size: 18px; }
+      .stamp{ width: 74px; height: 74px; border-radius: 20px; }
+      .stamp svg{ width: 40px; height: 40px; }
+      .sub{ font-size: 14px; }
+      .envWrap{ width:min(340px, 92%); }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .hearts span{ animation: none; }
+      .stamp{ animation:none; }
+      .envFlap, .letter{ transition:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ✅ видимые сердечки -->
+  <div class="hearts" aria-hidden="true">
+    <span style="--x:8%;  --s:34px; --o:.18; --t:14s; --r:-10deg; --drift:18px;">❤</span>
+    <span style="--x:18%; --s:26px; --o:.14; --t:18s; --r:6deg;   --drift:-22px;">❤</span>
+    <span style="--x:30%; --s:40px; --o:.16; --t:22s; --r:-4deg;  --drift:30px;">❤</span>
+    <span style="--x:46%; --s:22px; --o:.12; --t:16s; --r:14deg;  --drift:-26px;">❤</span>
+    <span style="--x:58%; --s:30px; --o:.16; --t:20s; --r:-8deg;  --drift:24px;">❤</span>
+    <span style="--x:72%; --s:24px; --o:.12; --t:17s; --r:10deg;  --drift:-18px;">❤</span>
+    <span style="--x:86%; --s:38px; --o:.15; --t:24s; --r:-12deg; --drift:28px;">❤</span>
+    <span style="--x:92%; --s:20px; --o:.10; --t:15s; --r:8deg;   --drift:-16px;">❤</span>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="inner">
+
+        <!-- Конверт -->
+        <div id="envOverlay" class="envelopeOverlay" aria-hidden="true">
+          <div class="envWrap">
+            <div class="envelope">
+              <div class="envBack"></div>
+              <div class="envBody"></div>
+              <div class="envFlap"></div>
+              <div class="letter">
+                <div>
+                  <b>Открываю приглашение…</b>
+                  <div class="mini">ещё секунда 🙂</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ЭКРАН 1 -->
+        <div id="screen1" class="screen shown">
+          <div class="stamp" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path fill="rgba(255,92,138,.95)"
+                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+
+          <!-- ✅ nowrap на десктопе -->
+          <h1 class="title nowrap">Хочешь провести со мной время?</h1>
+
+          <div class="divider"></div>
+
+          <div class="stage" id="stage">
+            <button id="yesBtn">Да 💞</button>
+            <button id="noBtn">Нет 🙃</button>
+          </div>
+
+          <div class="hint" id="msg"></div>
+        </div>
+
+        <!-- ЭКРАН 2 -->
+        <div id="screen2" class="screen hidden">
+          <h1 class="title" style="margin-bottom:6px;">Тогда договорились 😌</h1>
+          <p class="sub" id="prettyDate"></p>
+
+          <div class="box">
+            <div style="margin-bottom:6px;">
+              <b>Наталья Витальевна</b>, будьте готовы к <b>19:00</b> — я заеду за вами.
+            </div>
+            <div style="margin-bottom:6px;">
+              Дресс-код: <b>удобный</b> и максимально <b>неофициальный</b>.
+            </div>
+            <!-- ✅ больше не таймер -->
+            <div class="small" id="etaLine">До встречи, любимая сорока с лисьими глазками 💌</div>
+          </div>
+
+          <!-- ✅ один таймер -->
+          <div class="timer" aria-live="polite">
+            <div class="timerLabel">До 19:00 по Самаре осталось:</div>
+            <div class="row">
+              <div class="chip"><div class="num" id="d">—</div><div class="cap">дней</div></div>
+              <div class="chip"><div class="num" id="h">—</div><div class="cap">часов</div></div>
+              <div class="chip"><div class="num" id="m">—</div><div class="cap">минут</div></div>
+              <div class="chip"><div class="num" id="s">—</div><div class="cap">секунд</div></div>
+            </div>
+          </div>
+
+          <div class="small" id="tzNote"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Самара (IANA): Europe/Samara
+    const TARGET_TZ = "Europe/Samara";
+    const targetLocal = { year: 2026, month: 2, day: 21, hour: 19, minute: 0, second: 0 };
+
+    const stage   = document.getElementById("stage");
+    const yesBtn  = document.getElementById("yesBtn");
+    const noBtn   = document.getElementById("noBtn");
+    const msg     = document.getElementById("msg");
+    const screen1 = document.getElementById("screen1");
+    const screen2 = document.getElementById("screen2");
+    const envOverlay = document.getElementById("envOverlay");
+
+    const elD = document.getElementById("d");
+    const elH = document.getElementById("h");
+    const elM = document.getElementById("m");
+    const elS = document.getElementById("s");
+    const prettyDate = document.getElementById("prettyDate");
+    const tzNote = document.getElementById("tzNote");
+
+    let runAwayEnabled = false;
+    let timerStarted = false;
+
+    function playEnvelopeAndGo(){
+      envOverlay.classList.add("show");
+      setTimeout(() => envOverlay.classList.add("open"), 120);
+      setTimeout(() => {
+        envOverlay.classList.remove("open");
+        envOverlay.classList.remove("show");
+        switchToSuccess();
+      }, 900);
+    }
+
+    function switchToSuccess(){
+      screen1.classList.remove("shown");
+      screen1.classList.add("hidden");
+      screen2.classList.remove("hidden");
+      screen2.classList.add("shown");
+
+      prettyDate.textContent = formatPrettyDate(TARGET_TZ, targetLocal);
+      tzNote.textContent = `Время указано по Самаре (Europe/Samara).`;
+
+      startTimer();
+    }
+
+    // "Нет" убегает после первого нажатия
+    function enableRunMode(){
+      if(runAwayEnabled) return;
+      runAwayEnabled = true;
+
+      const s = stage.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      noBtn.style.transform = "none";
+      noBtn.style.left = `${b.left - s.left}px`;
+      noBtn.style.top  = `${b.top  - s.top }px`;
+
+      msg.textContent = "Ой… «Нет» передумало 🙂";
+    }
+
+    function getPos(e){
+      const r = stage.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+      return {x,y};
+    }
+
+    function moveNoAway(fromX, fromY){
+      const stageRect = stage.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const btnW = btnRect.width, btnH = btnRect.height;
+
+      const padding = 10;
+      const maxX = stageRect.width  - btnW - padding;
+      const maxY = stageRect.height - btnH - padding;
+
+      let best = null, bestScore = -1;
+
+      for(let i=0;i<22;i++){
+        const x = padding + Math.random()*maxX;
+        const y = padding + Math.random()*maxY;
+
+        const dx = (x + btnW/2) - fromX;
+        const dy = (y + btnH/2) - fromY;
+        const dist2 = dx*dx + dy*dy;
+
+        const yesRect = yesBtn.getBoundingClientRect();
+        const yesX = (yesRect.left - stageRect.left) + yesRect.width/2;
+        const yesY = (yesRect.top  - stageRect.top ) + yesRect.height/2;
+        const dx2 = (x + btnW/2) - yesX;
+        const dy2 = (y + btnH/2) - yesY;
+        const distYes2 = dx2*dx2 + dy2*dy2;
+
+        const score = dist2 + 0.35*distYes2;
+        if(score > bestScore){ bestScore = score; best = {x,y}; }
+      }
+
+      if(best){
+        noBtn.style.left = `${best.x}px`;
+        noBtn.style.top  = `${best.y}px`;
+      }
+    }
+
+    function onMove(e){
+      if(!runAwayEnabled) return;
+      const pos = getPos(e);
+
+      const s = stage.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const cx = (b.left - s.left) + b.width/2;
+      const cy = (b.top  - s.top ) + b.height/2;
+
+      const dist = Math.hypot(cx - pos.x, cy - pos.y);
+      if(dist < 120) moveNoAway(pos.x, pos.y);
+    }
+
+    yesBtn.addEventListener("click", () => playEnvelopeAndGo());
+
+    noBtn.addEventListener("click", (e) => {
+      enableRunMode();
+      const pos = getPos(e);
+      moveNoAway(pos.x, pos.y);
+    });
+
+    stage.addEventListener("mousemove", onMove);
+    stage.addEventListener("touchmove", onMove, {passive:true});
+    stage.addEventListener("touchstart", (e) => { if(runAwayEnabled) onMove(e); }, {passive:true});
+
+    // Таймер (IANA TZ)
+    function tzDateToTimestamp(tz, parts){
+      const pad = n => String(n).padStart(2, "0");
+      const isoLike = `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)}`;
+
+      const pretendUTC = new Date(isoLike + "Z");
+
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        year:"numeric", month:"2-digit", day:"2-digit",
+        hour:"2-digit", minute:"2-digit", second:"2-digit",
+        hour12:false
+      });
+
+      const partsArr = fmt.formatToParts(pretendUTC);
+      const get = (t) => partsArr.find(p => p.type === t)?.value;
+      const asIfLocalInTZ = `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:${get("second")}`;
+
+      const tzShift = new Date(asIfLocalInTZ + "Z").getTime() - pretendUTC.getTime();
+      return pretendUTC.getTime() - tzShift;
+    }
+
+    const targetTs = tzDateToTimestamp(TARGET_TZ, targetLocal);
+
+    function tick(){
+      const now = Date.now();
+      let diff = Math.max(0, targetTs - now);
+
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const secs = sec % 60;
+
+      elD.textContent = days;
+      elH.textContent = String(hours).padStart(2,"0");
+      elM.textContent = String(mins).padStart(2,"0");
+      elS.textContent = String(secs).padStart(2,"0");
+    }
+
+    function startTimer(){
+      if(timerStarted) return;
+      timerStarted = true;
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function formatPrettyDate(tz, parts){
+      const ts = tzDateToTimestamp(tz, parts);
+      const d = new Date(ts);
+
+      const fmt = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: tz,
+        weekday: "long",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+
+      return `Любовь зовёт: ${fmt.format(d)} ✨`;
+    }
+  </script>
+</body>
+</html>
